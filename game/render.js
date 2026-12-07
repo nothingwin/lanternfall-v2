@@ -73,6 +73,27 @@ function drawWallAndFloor(ctx) {
   ctx.fillStyle = '#2e1d0e';
   ctx.beginPath(); ctx.moveTo(0, HUD_H); ctx.lineTo(300, HUD_H); ctx.lineTo(180, 150); ctx.lineTo(0, 150); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(VIEW.width, HUD_H); ctx.lineTo(724, HUD_H); ctx.lineTo(844, 150); ctx.lineTo(VIEW.width, 150); ctx.closePath(); ctx.fill();
+  // Framed clock-face portraits on the once-empty mid-wall: the attic is a
+  // clockmaker's attic, and the wall itself now says so.
+  for (const px of [392, 492, 592]) {
+    ctx.fillStyle = '#2e1d0e'; rr(ctx, px - 26, 118, 52, 64, 6); ctx.fill();
+    ctx.strokeStyle = PALETTE.brassDark; ctx.lineWidth = 2; rr(ctx, px - 26, 118, 52, 64, 6); ctx.stroke();
+    ctx.fillStyle = PALETTE.brass; ctx.beginPath(); ctx.arc(px, 144, 17, 0, 6.29); ctx.fill();
+    ctx.fillStyle = PALETTE.cream; ctx.beginPath(); ctx.arc(px, 144, 13, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(px, 144); ctx.lineTo(px + 7, 139); ctx.moveTo(px, 144); ctx.lineTo(px - 3, 135); ctx.stroke();
+    ctx.fillStyle = '#d9c9a3'; ctx.fillRect(px - 8, 162, 16, 10);
+  }
+  // Cobweb in the top-left corner, two arcs of thread and a radial fan.
+  ctx.strokeStyle = 'rgba(230,220,200,0.28)'; ctx.lineWidth = 1;
+  for (const r of [22, 40, 58]) { ctx.beginPath(); ctx.arc(0, HUD_H, r, 0, 1.35); ctx.stroke(); }
+  for (let i = 0; i <= 4; i++) {
+    const a = (i / 4) * 1.35;
+    ctx.beginPath(); ctx.moveTo(0, HUD_H); ctx.lineTo(Math.cos(a) * 62, HUD_H + Math.sin(a) * 62); ctx.stroke();
+  }
+  // A shaft of cold light falling from the round window toward the bench.
+  ctx.fillStyle = 'rgba(170,195,255,0.07)';
+  ctx.beginPath(); ctx.moveTo(820, 120); ctx.lineTo(920, 96); ctx.lineTo(800, 330); ctx.lineTo(716, 330); ctx.closePath(); ctx.fill();
   // Floor.
   const fl = ctx.createLinearGradient(0, 400, 0, INV_Y);
   fl.addColorStop(0, PALETTE.floorTop); fl.addColorStop(1, PALETTE.floorBottom);
@@ -83,26 +104,61 @@ function drawWallAndFloor(ctx) {
   ctx.fillStyle = PALETTE.rug; rr(ctx, 380, 414, 300, 26, 8); ctx.fill();
   ctx.strokeStyle = PALETTE.rugTrim; ctx.lineWidth = 2; rr(ctx, 390, 419, 280, 16, 6); ctx.stroke();
   ctx.fillStyle = 'rgba(217,164,65,0.5)';
-  ctx.beginPath(); ctx.arc(530, 427, 7, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(500, 427, 7, 0, 6.29); ctx.fill();
+  // The warm pool of lamplight the whole scene gathers around: centred on
+  // Mira, it kills the dead brown the wall used to show in the middle.
+  const pool = ctx.createRadialGradient(500, 380, 30, 500, 380, 270);
+  pool.addColorStop(0, 'rgba(255,214,106,0.16)'); pool.addColorStop(1, 'rgba(255,214,106,0)');
+  ctx.fillStyle = pool; ctx.fillRect(200, 90, 640, 430);
+  // A hanging lantern on a chain from the top beam, glowing over the rug.
+  ctx.strokeStyle = '#1c1108'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(648, HUD_H); ctx.lineTo(648, 118); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,214,106,0.20)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(642, HUD_H + 8); ctx.lineTo(642, 112); ctx.moveTo(654, HUD_H + 8); ctx.lineTo(654, 112); ctx.stroke();
+  drawLanternIcon(ctx, 648, 138, 1.05, true);
 }
 
 function drawShelves(ctx) {
-  // Left shelf of small clocks.
-  ctx.fillStyle = PALETTE.woodDark; ctx.fillRect(28, 300, 150, 10);
-  ctx.fillStyle = PALETTE.wood; ctx.fillRect(28, 296, 150, 6);
-  for (let i = 0; i < 3; i++) {
-    const x = 48 + i * 48;
-    ctx.fillStyle = PALETTE.brass; ctx.beginPath(); ctx.arc(x, 282, 13, 0, 6.29); ctx.fill();
-    ctx.fillStyle = PALETTE.cream; ctx.beginPath(); ctx.arc(x, 282, 9, 0, 6.29); ctx.fill();
-    ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(x, 282); ctx.lineTo(x + 5, 278); ctx.moveTo(x, 282); ctx.lineTo(x, 274); ctx.stroke();
+  // Left shelf, crowded with clocks of every size — the premise of the
+  // attic, visible at a glance — plus a little brass bell at the end.
+  ctx.fillStyle = PALETTE.woodDark; ctx.fillRect(24, 300, 196, 10);
+  ctx.fillStyle = PALETTE.wood; ctx.fillRect(24, 296, 196, 6);
+  const shelfClocks = [[46, 283, 13], [78, 288, 9], [106, 280, 15], [138, 289, 8], [164, 284, 12], [192, 290, 7]];
+  for (const [x, y, r] of shelfClocks) {
+    ctx.fillStyle = PALETTE.brassDark; ctx.fillRect(x - 3, y + r - 2, 6, 300 - y - r + 2);
+    ctx.fillStyle = PALETTE.brass; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill();
+    ctx.fillStyle = PALETTE.cream; ctx.beginPath(); ctx.arc(x, y, r * 0.68, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + r * 0.4, y - r * 0.3); ctx.moveTo(x, y); ctx.lineTo(x - r * 0.15, y - r * 0.55); ctx.stroke();
   }
-  // Right shelf of jars and books.
-  ctx.fillStyle = PALETTE.woodDark; ctx.fillRect(880, 296, 120, 10);
-  ctx.fillStyle = '#7a4a6e'; ctx.fillRect(892, 262, 16, 34);
-  ctx.fillStyle = '#4a6b5a'; ctx.fillRect(912, 266, 16, 30);
-  ctx.fillStyle = '#8a6d3b'; ctx.fillRect(932, 258, 16, 38);
-  ctx.fillStyle = PALETTE.brass; ctx.beginPath(); ctx.arc(972, 278, 11, 0, 6.29); ctx.fill();
+  ctx.fillStyle = PALETTE.brassLight;
+  ctx.beginPath(); ctx.moveTo(208, 296); ctx.arc(208, 290, 7, 3.14, 0); ctx.lineTo(215, 296); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = PALETTE.brassDark; ctx.beginPath(); ctx.arc(208, 297, 2.4, 0, 6.29); ctx.fill();
+  // Upper-left shelf: three more clocks above, so the corner is not bare.
+  ctx.fillStyle = PALETTE.woodDark; ctx.fillRect(24, 208, 130, 8);
+  ctx.fillStyle = PALETTE.wood; ctx.fillRect(24, 204, 130, 5);
+  for (const [x, y, r] of [[50, 190, 12], [88, 194, 9], [122, 189, 13]]) {
+    ctx.fillStyle = PALETTE.brass; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill();
+    ctx.fillStyle = PALETTE.cream; ctx.beginPath(); ctx.arc(x, y, r * 0.68, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - r * 0.6); ctx.moveTo(x, y); ctx.lineTo(x + r * 0.5, y + r * 0.2); ctx.stroke();
+  }
+  // Right shelf of jars, books and a lit candle.
+  ctx.fillStyle = PALETTE.woodDark; ctx.fillRect(872, 296, 136, 10);
+  ctx.fillStyle = '#7a4a6e'; ctx.fillRect(884, 262, 16, 34);
+  ctx.fillStyle = '#4a6b5a'; ctx.fillRect(904, 266, 16, 30);
+  ctx.fillStyle = '#8a6d3b'; ctx.fillRect(924, 258, 16, 38);
+  ctx.fillStyle = '#5a3a6e'; ctx.fillRect(944, 268, 13, 28);
+  // Two glass jars with pale contents.
+  for (const jx of [966, 988]) {
+    ctx.fillStyle = 'rgba(207,224,234,0.55)'; rr(ctx, jx, 272, 15, 24, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255,214,106,0.5)'; ctx.fillRect(jx + 2, 284, 11, 10);
+    ctx.fillStyle = PALETTE.brassDark; ctx.fillRect(jx - 1, 268, 17, 5);
+  }
+  // Candle with a living flame at the shelf's end.
+  ctx.fillStyle = PALETTE.cream; ctx.fillRect(1000 - 4, 276, 8, 20);
+  ctx.fillStyle = '#ff9d2e'; ctx.beginPath(); ctx.ellipse(1000, 268, 3.4, 6.5, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.ellipse(1000, 270, 1.6, 3.4, 0, 0, 6.29); ctx.fill();
 }
 
 function drawWindow(ctx, s, t) {
@@ -111,25 +167,39 @@ function drawWindow(ctx, s, t) {
   if (s.lanternLit) { glow.addColorStop(0, 'rgba(255,214,106,0.85)'); glow.addColorStop(1, 'rgba(255,214,106,0)'); }
   else { glow.addColorStop(0, 'rgba(150,180,255,0.20)'); glow.addColorStop(1, 'rgba(150,180,255,0)'); }
   ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(w.x, w.y, 130, 0, 6.29); ctx.fill();
-  // Sky inside the round window.
+  // Sky inside the round window, clipped to the glass so the town lives
+  // inside the circle instead of floating over the wall.
+  ctx.save();
+  ctx.beginPath(); ctx.arc(w.x, w.y, w.r - 6, 0, 6.29); ctx.clip();
   const sky = ctx.createLinearGradient(w.x, w.y - w.r, w.x, w.y + w.r);
   sky.addColorStop(0, s.lanternLit ? '#f2b25c' : PALETTE.nightSky);
   sky.addColorStop(1, s.lanternLit ? '#f7d98a' : PALETTE.nightDeep);
-  ctx.fillStyle = sky; ctx.beginPath(); ctx.arc(w.x, w.y, w.r - 6, 0, 6.29); ctx.fill();
-  // Moon and town below.
-  ctx.fillStyle = PALETTE.moon; ctx.beginPath(); ctx.arc(w.x - 18, w.y - 22, 13, 0, 6.29); ctx.fill();
-  ctx.fillStyle = 'rgba(244,232,184,0.35)'; ctx.beginPath(); ctx.arc(w.x - 18, w.y - 22, 20, 0, 6.29); ctx.fill();
-  ctx.fillStyle = '#0c1428';
-  ctx.fillRect(w.x - w.r + 8, w.y + 30, 20, 26); ctx.fillRect(w.x - 12, w.y + 22, 24, 34); ctx.fillRect(w.x + 22, w.y + 34, 18, 22);
-  if (s.lanternLit) {
-    ctx.fillStyle = '#ffd76a';
-    ctx.fillRect(w.x - 8, w.y + 30, 4, 5); ctx.fillRect(w.x + 26, w.y + 40, 4, 5); ctx.fillRect(w.x - 52, w.y + 38, 4, 5);
+  ctx.fillStyle = sky; ctx.fillRect(w.x - w.r, w.y - w.r, w.r * 2, w.r * 2);
+  // Moon with a soft halo.
+  ctx.fillStyle = 'rgba(244,232,184,0.30)'; ctx.beginPath(); ctx.arc(w.x - 20, w.y - 24, 21, 0, 6.29); ctx.fill();
+  ctx.fillStyle = PALETTE.moon; ctx.beginPath(); ctx.arc(w.x - 20, w.y - 24, 13, 0, 6.29); ctx.fill();
+  ctx.fillStyle = 'rgba(180,170,140,0.5)'; ctx.beginPath(); ctx.arc(w.x - 24, w.y - 28, 3, 0, 6.29); ctx.fill();
+  // A town of rooftops and chimneys along the bottom of the glass.
+  ctx.fillStyle = s.lanternLit ? '#4a2c1c' : '#24355f';
+  const roofs = [[-56, 26, 30, 6], [-24, 18, 26, 4], [4, 30, 24, 5], [30, 22, 30, 7]];
+  for (const [dx, dy, rw, ch] of roofs) {
+    ctx.fillRect(w.x + dx, w.y + dy, rw, w.r);
+    ctx.beginPath(); ctx.moveTo(w.x + dx - 3, w.y + dy); ctx.lineTo(w.x + dx + rw / 2, w.y + dy - 10); ctx.lineTo(w.x + dx + rw + 3, w.y + dy); ctx.closePath(); ctx.fill();
+    ctx.fillRect(w.x + dx + rw - 10, w.y + dy - 16, 5, ch + 4);
   }
-  // Brass frame and mullions.
+  // Lit windows in the town: a few embers before the lantern, a street
+  // waking up after it.
+  ctx.fillStyle = '#ffd76a';
+  const embers = [[-46, 36], [-16, 30], [8, 42], [38, 34]];
+  const awake = [[-46, 36], [-34, 48], [-16, 30], [-4, 50], [8, 42], [20, 36], [38, 34], [46, 48], [-52, 52], [28, 52]];
+  for (const [dx, dy] of (s.lanternLit ? awake : embers)) ctx.fillRect(w.x + dx, w.y + dy, 4, 5);
+  ctx.restore();
+  // Brass frame and ONE thin vertical bar — a window, never a target.
   ctx.strokeStyle = PALETTE.brass; ctx.lineWidth = 7;
   ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 6.29); ctx.stroke();
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(w.x - w.r, w.y); ctx.lineTo(w.x + w.r, w.y); ctx.moveTo(w.x, w.y - w.r); ctx.lineTo(w.x, w.y + w.r); ctx.stroke();
+  ctx.strokeStyle = PALETTE.brassDark; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(w.x, w.y - w.r + 4); ctx.lineTo(w.x, w.y + w.r - 4); ctx.stroke();
+  ctx.fillStyle = PALETTE.brassLight; ctx.beginPath(); ctx.arc(w.x, w.y, 3.5, 0, 6.29); ctx.fill();
   // The lit lantern hanging in the window.
   if (s.lanternLit) drawLanternIcon(ctx, w.x, w.y + 6, 1.15, true);
 }
@@ -171,25 +241,62 @@ function drawClock(ctx, s, t) {
   }
 }
 
+// The notebook, drawn where its hotspot lives: open pages on the bench,
+// a pencil resting across them, more lines filled in as the night goes on.
+function drawNotebook(ctx, s) {
+  const n = HOTSPOTS.notebook;
+  ctx.save();
+  ctx.translate(n.x, n.y);
+  ctx.rotate(-0.05);
+  // Cover peeking out under the pages.
+  ctx.fillStyle = '#5a2e35'; rr(ctx, -32, -19, 64, 38, 4); ctx.fill();
+  // Two open pages.
+  ctx.fillStyle = PALETTE.cream; rr(ctx, -29, -16, 28, 32, 3); ctx.fill(); rr(ctx, 1, -16, 28, 32, 3); ctx.fill();
+  ctx.strokeStyle = 'rgba(138,95,28,0.5)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, 16); ctx.stroke();
+  // Pencil lines: the left page is full; the right page fills with the
+  // night's progress, one line per stage the player has reached.
+  ctx.strokeStyle = 'rgba(42,28,16,0.55)';
+  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-25, -9 + i * 7); ctx.lineTo(-5, -9 + i * 7); ctx.stroke(); }
+  const stage = s.won ? 4 : s.clockWound ? 3 : s.clockFixed ? 2 : s.drawerUnlocked ? 1 : 0;
+  for (let i = 0; i <= stage; i++) { ctx.beginPath(); ctx.moveTo(5, -9 + i * 7); ctx.lineTo(25, -9 + i * 7); ctx.stroke(); }
+  // A stub of pencil across the right page.
+  ctx.save(); ctx.translate(14, 8); ctx.rotate(0.5);
+  ctx.fillStyle = '#d9a441'; ctx.fillRect(-14, -2, 24, 4);
+  ctx.fillStyle = PALETTE.cream; ctx.beginPath(); ctx.moveTo(10, -2); ctx.lineTo(16, 0); ctx.lineTo(10, 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = PALETTE.ink; ctx.beginPath(); ctx.moveTo(14.5, -0.8); ctx.lineTo(16, 0); ctx.lineTo(14.5, 0.8); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+
 function drawBench(ctx, s, t) {
   // Workbench with the drawer.
   ctx.fillStyle = PALETTE.woodDark; ctx.fillRect(640, 330, 300, 14);
   ctx.fillStyle = PALETTE.wood; ctx.fillRect(640, 326, 300, 8);
   ctx.fillStyle = '#5a3a20'; ctx.fillRect(656, 344, 12, 84); ctx.fillRect(912, 344, 12, 84);
-  // Tools scattered on the bench.
+  // Tools scattered on the bench, right of the notebook.
   ctx.strokeStyle = '#c8c8c8'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(668, 320); ctx.lineTo(700, 320); ctx.stroke();
-  ctx.fillStyle = '#8a5f1c'; ctx.fillRect(716, 314, 22, 8);
-  ctx.fillStyle = PALETTE.brass; ctx.beginPath(); ctx.arc(740, 318, 6, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(726, 320); ctx.lineTo(756, 320); ctx.stroke();
+  ctx.fillStyle = '#8a5f1c'; ctx.fillRect(758, 314, 20, 8);
+  // Mira's notebook lies open on the bench: two cream pages, a brass clasp
+  // and pencil lines that stand for the night's notes.
+  drawNotebook(ctx, s);
   // The drawer itself.
   const d = HOTSPOTS.drawer;
   ctx.fillStyle = s.drawerUnlocked ? '#8a6a42' : PALETTE.wood;
   rr(ctx, d.x - 52, d.y - 34, 104, 68, 6); ctx.fill();
   ctx.strokeStyle = '#2e1d0e'; ctx.lineWidth = 2; rr(ctx, d.x - 52, d.y - 34, 104, 68, 6); ctx.stroke();
   if (s.drawerUnlocked) {
-    // Open drawer: dark inside, brass gear resting in it.
+    // Open drawer: dark inside; the brass gear rests in it until taken,
+    // then a folded cloth is what remains — no empty black box.
     ctx.fillStyle = '#1c1208'; rr(ctx, d.x - 44, d.y - 26, 88, 40, 4); ctx.fill();
-    if (!s.gearTaken) drawGearIcon(ctx, d.x, d.y - 6, 1.0, t);
+    if (!s.gearTaken) drawGearIcon(ctx, d.x, d.y - 6, 1.25, t);
+    else {
+      ctx.fillStyle = '#a8433a'; rr(ctx, d.x - 30, d.y - 20, 60, 26, 4); ctx.fill();
+      ctx.fillStyle = '#c25a4e'; rr(ctx, d.x - 30, d.y - 20, 60, 9, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(42,28,16,0.6)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(d.x - 10, d.y - 20); ctx.lineTo(d.x - 10, d.y + 6); ctx.moveTo(d.x + 12, d.y - 20); ctx.lineTo(d.x + 12, d.y + 6); ctx.stroke();
+    }
     ctx.fillStyle = PALETTE.woodDark; ctx.fillRect(d.x - 52, d.y + 14, 104, 8);
   } else {
     // Keyhole and lock plate.
@@ -203,12 +310,18 @@ function drawBench(ctx, s, t) {
 }
 
 // Mira, the young clockmaker — storybook figure, drawn in vectors.
+// She is drawn at 1.6 scale so her silhouette — bun, brass pin, apron,
+// raised arms when she celebrates — reads at contact-sheet size.
 function drawMira(ctx, s, t) {
-  const x = 545, y = 430; // feet
+  const x = 500, y = 430; // feet
   const bob = s.clockWound ? Math.sin(t * 3) * 3 : Math.sin(t * 1.4) * 1.5;
   const celebrate = s.clockWound;
+  // Soft shadow grounding her on the rug.
+  ctx.fillStyle = 'rgba(20,10,4,0.35)';
+  ctx.beginPath(); ctx.ellipse(x, 436, 62, 9, 0, 0, 6.29); ctx.fill();
   ctx.save();
   ctx.translate(x, y + bob);
+  ctx.scale(1.6, 1.6);
   // Skirt and dress.
   ctx.fillStyle = PALETTE.miraDress;
   ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-20, -96); ctx.lineTo(20, -96); ctx.lineTo(34, 0); ctx.closePath(); ctx.fill();
@@ -297,24 +410,28 @@ function drawHotspotGlow(ctx, s, t) {
     const h = HOTSPOTS[key];
     const isHover = s.hover === key;
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + h.x);
-    const r = h.r + (isHover ? 10 : 0) + pulse * 4;
-    ctx.strokeStyle = `rgba(255, 214, 106, ${isHover ? 0.95 : 0.45 + pulse * 0.35})`;
-    ctx.lineWidth = isHover ? 4 : 2.5;
-    ctx.setLineDash([10, 8]);
-    ctx.beginPath(); ctx.arc(h.x, h.y, r * 0.72, 0, 6.29); ctx.stroke();
-    ctx.setLineDash([]);
-    // Label pill, always visible so the hotspot reads as usable. The
-    // drawer's label sits above its circle so the dialogue bar never covers it.
-    ctx.font = 'bold 16px Verdana, sans-serif';
-    const w = ctx.measureText(h.label).width + 22;
+    // No dashed UI rings: each hotspot glows from inside the scene, a soft
+    // pool of lamplight that breathes gently and brightens under the mouse.
+    const r = h.r * (isHover ? 1.5 : 1.25) + pulse * 5;
+    const glow = ctx.createRadialGradient(h.x, h.y, 4, h.x, h.y, r);
+    const a = isHover ? 0.55 : 0.22 + pulse * 0.10;
+    glow.addColorStop(0, `rgba(255, 214, 106, ${a})`);
+    glow.addColorStop(1, 'rgba(255, 214, 106, 0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, 6.29); ctx.fill();
+    // Label pill, anchored to the object. When an item is carried and this
+    // hotspot is hovered, the pill says what the click will do — the
+    // cursor answers back before the player commits.
+    let label = h.label;
+    if (isHover && s.selected) label = 'Use ' + ITEMS[s.selected].name + ' on ' + h.label;
+    ctx.font = 'bold 15px Verdana, sans-serif';
+    const w = ctx.measureText(label).width + 20;
     const lx = Math.min(Math.max(h.x - w / 2, 8), VIEW.width - w - 8);
-    const ly = h.labelAbove ? h.y - h.r - 32 : h.y + h.r - 6;
-    ctx.fillStyle = 'rgba(20, 12, 4, 0.82)'; rr(ctx, lx, ly, w, 26, 13); ctx.fill();
+    const ly = h.labelAbove ? h.y - h.r - 34 : h.y + h.r - 2;
+    ctx.fillStyle = isHover ? 'rgba(58, 36, 10, 0.92)' : 'rgba(20, 12, 4, 0.82)';
+    rr(ctx, lx, ly, w, 25, 12); ctx.fill();
+    if (isHover) { ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 1.5; rr(ctx, lx, ly, w, 25, 12); ctx.stroke(); }
     ctx.fillStyle = '#ffe9a8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(h.label, lx + w / 2, ly + 14);
-    // Small pulsing dot above the label.
-    ctx.fillStyle = `rgba(255, 214, 106, ${0.5 + pulse * 0.5})`;
-    ctx.beginPath(); ctx.arc(h.x, h.y - h.r - 4, 4, 0, 6.29); ctx.fill();
+    ctx.fillText(label, lx + w / 2, ly + 13.5);
   }
 }
 
@@ -376,9 +493,9 @@ function drawDialogue(ctx, s) {
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; rr(ctx, x + 4, y + 5, w, h, 14); ctx.fill();
   ctx.fillStyle = PALETTE.bubble; rr(ctx, x, y, w, h, 14); ctx.fill();
   ctx.strokeStyle = PALETTE.bubbleBorder; ctx.lineWidth = 2; rr(ctx, x, y, w, h, 14); ctx.stroke();
-  // Tail pointing up toward Mira.
+  // Tail pointing up toward Mira, who stands at x=500.
   ctx.fillStyle = PALETTE.bubble;
-  ctx.beginPath(); ctx.moveTo(560, y + 2); ctx.lineTo(580, y - 10); ctx.lineTo(600, y + 2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(492, y + 2); ctx.lineTo(512, y - 10); ctx.lineTo(532, y + 2); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#8a5f1c'; ctx.font = 'bold 14px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillText(s.speaker + ' — clockmaker of Emberwick', x + 20, y + 22);
   ctx.fillStyle = PALETTE.ink; ctx.font = '19px Georgia, serif';
@@ -475,7 +592,32 @@ function drawWin(ctx, s, t) {
   ctx.fillStyle = sky; ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(120, 300, 40, 0, 6.29); ctx.fill();
   ctx.fillStyle = 'rgba(255,233,168,0.4)'; ctx.beginPath(); ctx.arc(120, 300, 68, 0, 6.29); ctx.fill();
-  // Town silhouette with lit windows.
+  // Sun rays fanning from the rising sun.
+  ctx.strokeStyle = 'rgba(255,233,168,0.35)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (let i = 0; i < 7; i++) {
+    const a = -0.5 + i * 0.32;
+    ctx.beginPath(); ctx.moveTo(120 + Math.cos(a) * 84, 300 + Math.sin(a) * 84); ctx.lineTo(120 + Math.cos(a) * 128, 300 + Math.sin(a) * 128); ctx.stroke();
+  }
+  // Birds crossing the dawn sky: small paired arcs, drifting with time.
+  ctx.strokeStyle = 'rgba(42,28,58,0.75)'; ctx.lineWidth = 2.5;
+  for (let i = 0; i < 5; i++) {
+    const bx = 300 + i * 150 + Math.sin(t * 0.4 + i) * 12, by = 120 + (i % 3) * 42;
+    const flap = Math.sin(t * 6 + i * 1.7) * 4;
+    ctx.beginPath(); ctx.arc(bx - 8, by + flap, 8, 3.5, 5.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx + 8, by + flap, 8, 3.4, 6.0); ctx.stroke();
+  }
+  // Town silhouette in three rows: far rooftops pale, near ones dark, so
+  // the town has depth instead of one flat cut-out.
+  ctx.fillStyle = '#6e4a6e';
+  for (const [x, y, w] of [[20, 330, 70], [110, 310, 84], [210, 336, 66], [700, 316, 80], [800, 338, 72], [890, 322, 84]]) {
+    ctx.fillRect(x, y, w, VIEW.height - y);
+    ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + w / 2, y - 24); ctx.lineTo(x + w + 5, y); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#472a52';
+  for (const [x, y, w] of [[70, 372, 84], [290, 366, 96], [560, 370, 88], [660, 360, 92], [830, 368, 88]]) {
+    ctx.fillRect(x, y, w, VIEW.height - y);
+    ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + w / 2, y - 28); ctx.lineTo(x + w + 5, y); ctx.closePath(); ctx.fill();
+  }
   ctx.fillStyle = '#2a1c3a';
   const roofs = [[40, 420, 90, 120], [150, 380, 110, 160], [280, 430, 80, 110], [380, 390, 120, 150], [520, 430, 90, 110], [630, 380, 110, 160], [760, 420, 100, 120], [880, 400, 100, 140]];
   for (const [x, y, w, h] of roofs) { ctx.fillRect(x, y, w, VIEW.height - y); ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + w / 2, y - 34); ctx.lineTo(x + w + 6, y); ctx.closePath(); ctx.fill(); }
@@ -488,20 +630,29 @@ function drawWin(ctx, s, t) {
   ctx.fillStyle = PALETTE.cream; ctx.font = '20px Georgia, serif';
   const lines = wrapText(ctx, LINES.win, 700);
   lines.forEach((ln, i) => ctx.fillText(ln, VIEW.width / 2, 158 + i * 28));
-  // Stats panel.
-  ctx.fillStyle = 'rgba(253, 246, 227, 0.96)'; rr(ctx, 262, 290, 500, 200, 16); ctx.fill();
-  ctx.strokeStyle = PALETTE.brass; ctx.lineWidth = 2; rr(ctx, 262, 290, 500, 200, 16); ctx.stroke();
+  // Mira's silhouette at the bottom edge, waving at the dawn she made.
+  ctx.fillStyle = '#241231';
+  ctx.beginPath(); ctx.arc(906, 566, 15, 0, 6.29); ctx.fill();          // head
+  ctx.beginPath(); ctx.arc(906, 548, 9, 0, 6.29); ctx.fill();           // bun
+  ctx.beginPath(); ctx.moveTo(888, 640); ctx.lineTo(894, 580); ctx.lineTo(918, 580); ctx.lineTo(924, 640); ctx.closePath(); ctx.fill(); // dress
+  ctx.strokeStyle = '#241231'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  const wave = Math.sin(t * 5) * 5;
+  ctx.beginPath(); ctx.moveTo(916, 584); ctx.lineTo(934, 556 + wave); ctx.stroke(); // raised waving arm
+  ctx.beginPath(); ctx.moveTo(896, 584); ctx.lineTo(884, 606); ctx.stroke();
+  // Stats panel, tightened so the town shows around it.
+  ctx.fillStyle = 'rgba(253, 246, 227, 0.96)'; rr(ctx, 282, 296, 460, 180, 16); ctx.fill();
+  ctx.strokeStyle = PALETTE.brass; ctx.lineWidth = 2; rr(ctx, 282, 296, 460, 180, 16); ctx.stroke();
   ctx.fillStyle = PALETTE.ink; ctx.font = 'bold 22px Georgia, serif';
-  ctx.fillText('The Night’s Tally', VIEW.width / 2, 322);
+  ctx.fillText('The Night’s Tally', VIEW.width / 2, 326);
   ctx.font = '19px Verdana, sans-serif'; ctx.textAlign = 'left';
   const st = s.stats;
-  ctx.fillText('Time', 310, 362); ctx.fillText(fmtTime(st.elapsedMs), 560, 362);
-  ctx.fillText('Clicks', 310, 396); ctx.fillText(String(st.clicks), 560, 396);
-  ctx.fillText('Items used', 310, 430); ctx.fillText(String(st.itemsUsed), 560, 430);
-  ctx.fillText('Grade', 310, 464); ctx.fillText(s.grade, 560, 464);
+  ctx.fillText('Time', 326, 360); ctx.fillText(fmtTime(st.elapsedMs), 566, 360);
+  ctx.fillText('Clicks', 326, 392); ctx.fillText(String(st.clicks), 566, 392);
+  ctx.fillText('Items used', 326, 424); ctx.fillText(String(st.itemsUsed), 566, 424);
+  ctx.fillText('Grade', 326, 456); ctx.fillText(s.grade, 566, 456);
   ctx.textAlign = 'center'; ctx.font = 'bold 15px Verdana, sans-serif'; ctx.fillStyle = '#8a5f1c';
   const best = loadBest();
-  if (best && best.elapsedMs === st.elapsedMs) ctx.fillText('A new best run!', VIEW.width / 2, 300 - 14);
+  if (best && best.elapsedMs === st.elapsedMs) ctx.fillText('A new best run!', VIEW.width / 2, 470);
   drawButton(ctx, buttonRects(s).winAgain, 'Play Again', true);
 }
 

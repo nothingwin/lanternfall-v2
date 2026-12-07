@@ -8,18 +8,22 @@ import { LINES } from './config.js';
 // Pose the state for one staged shot. Returns true when n is a real shot.
 export function applyShot(s, n) {
   if (n === 1) {
-    // Cover: the whole opening scene, dialogue open, two relics in the satchel.
+    // Cover: the opening scene mid-intention — Mira large at centre, the
+    // clock hovered with the Brass Key carried, so its label answers back
+    // "Use Brass Key on Grand Clock". The notebook lies open on the bench.
     s.screen = 'play';
     s.dialogue = LINES.intro;
+    s.hover = 'clock';
+    s.selected = 'brass-key';
     s.stats.startedAt = Date.now();
     return true;
   }
   if (n === 2) {
-    // The drawer stands open, the brass gear gleaming inside it.
+    // The drawer stands open, the brass gear big and gleaming inside it;
+    // the notebook on the bench shows its second page of notes.
     s.screen = 'play';
     s.drawerUnlocked = true;
     s.gearTaken = false;
-    if (!s.inventory.includes('brass-gear')) s.inventory.push('brass-gear');
     s.dialogue = LINES.drawerOpen;
     s.stats.startedAt = Date.now() - 34000;
     s.stats.clicks = 5;
@@ -34,7 +38,7 @@ export function applyShot(s, n) {
     if (!s.inventory.includes('brass-gear')) s.inventory.push('brass-gear');
     s.clockFixed = true;
     s.clockWound = true;
-    s.burst = 0.8;
+    s.burst = 1.0;
     s.lanternLit = true;
     s.dialogue = LINES.windowLit;
     s.stats.startedAt = Date.now() - 68000;

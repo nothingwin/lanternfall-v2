@@ -3,7 +3,7 @@
 // hotspot, uses an inventory item on one, or takes the gear. Every outcome
 // is decided here and written back into the state; render.js only shows it.
 
-import { LINES } from './config.js';
+import { LINES, NOTEBOOK, WRONG_AGAIN } from './config.js';
 import { addItem, gradeOf, saveBest, stageOf } from './state.js';
 
 // Say something, and remember it as the current dialogue line.
@@ -36,7 +36,14 @@ export function useItemOn(s, itemId, hotspotId) {
     lightLantern(s);
     return true;
   }
-  say(s, LINES.wrongItem);
+  // A wrong pairing. Mira remembers: the second wrong try on the same
+  // hotspot gets a sharper line that recalls the first attempt.
+  s.wrongTries[hotspotId] = (s.wrongTries[hotspotId] || 0) + 1;
+  if (s.wrongTries[hotspotId] >= 2 && WRONG_AGAIN[hotspotId]) {
+    say(s, WRONG_AGAIN[hotspotId]);
+  } else {
+    say(s, LINES.wrongItem);
+  }
   return false;
 }
 
@@ -85,6 +92,13 @@ export function clickHotspot(s, hotspotId) {
     say(s, LINES.windowDark);
     return;
   }
+  if (hotspotId === 'notebook') {
+    // The notebook is Mira's memory on paper: its page is rewritten by the
+    // night itself, so each stage reads back what the player has done.
+    s.notebookReads += 1;
+    say(s, NOTEBOOK[stageOf(s)]);
+    return;
+  }
 }
 
 // Clicking an inventory slot selects the item (click again to put it down).
@@ -124,6 +138,8 @@ export function startRun(s) {
     inventory: ['brass-key', 'glass-lantern'],
     selected: null,
     hover: null,
+    wrongTries: {},
+    notebookReads: 0,
     flame: 88,
     clockAngle: -1.2,
     burst: 0,

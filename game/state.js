@@ -1,7 +1,9 @@
 // LANTERNFALL — state.js
 // One clear job: the game's memory. Screens, puzzle flags, inventory,
-// dialogue, stats and the best run. No drawing and no puzzle rules here —
-// world.js decides what changes, this file only holds the result.
+// dialogue, stats, the best run — and Mira's own memory of the player's
+// tries, which the notebook and her sharper second-time lines draw on.
+// No drawing and no puzzle rules here — world.js decides what changes,
+// this file only holds the result.
 
 import { ITEMS, LINES, OBJECTIVES, FLAME } from './config.js';
 
@@ -36,6 +38,10 @@ export function freshState() {
     inventory: ['brass-key', 'glass-lantern'],
     selected: null, // id of the chosen inventory item, or null
     hover: null,    // id of the hotspot under the mouse, or null
+    // Mira's memory: wrong item tries per hotspot, and notebook readings.
+    // The second wrong try on the same hotspot earns a remembering line.
+    wrongTries: {},
+    notebookReads: 0,
     // Lantern flame meter (atmosphere only — it never ends the game).
     flame: FLAME.start,
     // Clock hands: they only move once the clock is wound.

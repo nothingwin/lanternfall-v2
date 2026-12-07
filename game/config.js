@@ -40,11 +40,13 @@ export const PALETTE = {
   dim: 'rgba(10, 8, 20, 0.55)',
 };
 
-// Where the three usable hotspots live, in canvas pixels.
+// Where the usable hotspots live, in canvas pixels. The notebook is not a
+// puzzle gate — it is Mira's memory, re-readable at every stage.
 export const HOTSPOTS = {
   clock:  { id: 'clock',  label: 'Grand Clock',  x: 215, y: 205, r: 78 },
   drawer: { id: 'drawer', label: 'Workbench Drawer', x: 775, y: 372, r: 62, labelAbove: true },
   window: { id: 'window', label: 'Round Window', x: 872, y: 148, r: 64 },
+  notebook: { id: 'notebook', label: "Mira's Notebook", x: 678, y: 308, r: 34, labelAbove: true },
 };
 
 // Inventory objects, in the order they appear on the strip.
@@ -68,6 +70,25 @@ export const LINES = {
   wrongItem: 'That does not belong there. Think about what each thing was made for.',
   win: 'Dawn is breaking over Emberwick, and every window answers our light. The last lantern never went out — because we kept it burning.',
 };
+
+// What Mira says the second time the same wrong item is tried on the same
+// hotspot: she remembers the first attempt, and says so.
+export const WRONG_AGAIN = {
+  clock: 'You tried that on the clock before — it wants a wheel, not a key. Look for the missing gear.',
+  drawer: 'The drawer still only wants its little brass key. You tried that before, remember?',
+  window: 'The window wants the lantern — but only once the clock is ticking. You tried; the dark said no.',
+  notebook: 'The notebook is for reading, not for that. Its pages keep track of the night.',
+};
+
+// The notebook page, one per puzzle stage. It is Mira's memory on paper:
+// every stage re-reads it and finds the night's progress written down.
+export const NOTEBOOK = [
+  'Her notes, in quick pencil: "Drawer — locked tight. Gear — sleeping inside it. Clock — still. The little brass key is on my belt."',
+  'The page has a new line: "Drawer — open. Gear — bright and waiting. Clock — still asleep, missing its wheel."',
+  'Underlined twice: "Gear — fitted! Clock — whole again. Now it only wants a good turn of its hands."',
+  'The newest line is still wet: "Clock — TICKING. Light — spilling gold. One step left: the lantern, in the round window."',
+  'The last page, finished at dawn: "Drawer, gear, clock, lantern — all done. Emberwick shines. — M."',
+];
 
 // One-line goal shown in the HUD, one per puzzle stage.
 export const OBJECTIVES = [
